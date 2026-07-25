@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "system": "code-auditor (auditor-plugin bootstrap repo)",
+  "timestamp": "2026-07-25T20:45:00Z",
+  "system_description": "The 'code-auditor' repository is an essentially empty Git repo used as a bootstrap sandbox for installing the 'auditor' Claude Code plugin itself. `git ls-files` shows a single tracked file, README.md, whose entire content is the string '# code-auditor'. There is no application code, no package.json/tsconfig/manifest, no database, no API routes, no frontend, no tests, and no CI. The only other on-disk content is `.audit/`, which holds `.audit/.gitignore` (ignoring `sessions/`) and one archived session transcript (`.audit/sessions/2026-07-25-03549eb0.jsonl`, git-ignored). That transcript records the user asking Claude Code to unzip and globally install the auditor plugin (subagent + audit skill + SessionEnd/PreCompact hooks), ensure transcripts stay git-ignored, backfill local sessions, and run a first audit. There is therefore almost nothing to audit as software; this report evaluates the repo's hygiene and the setup instructions.",
+  "score": 97,
+  "grade": "A",
+  "score_arithmetic": "100 - (0 x 15) - (0 x 5) - (3 x 1) = 97; context_confidence=medium so no low-confidence cap applies; floor(97)=97.",
+  "context_confidence": "medium",
+  "sources": {
+    "transcripts_read": [".audit/sessions/2026-07-25-03549eb0.jsonl"],
+    "claude_md": false,
+    "git_history": true,
+    "scanners_run": ["secret-grep (tracked files)", "git ls-files | grep -i env", "git check-ignore (transcript)"]
+  },
+  "findings": [
+    {
+      "id": "readme-one-line-stub",
+      "title": "README.md is a one-line stub with no project description",
+      "severity": "low",
+      "bucket": "maintainability",
+      "component": "docs",
+      "evidence": "README.md full content is '# code-auditor' (14 bytes; `cat README.md`). It is the only tracked file (`git ls-files` -> 1 file).",
+      "why_it_matters": "Anyone opening this repo (including a future audit run) has no idea what it is for, that it is a plugin-bootstrap sandbox, or where the auditor tooling actually lives. A couple of sentences would prevent confusion later.",
+      "fix_prompt": "Update README.md to briefly describe that this repo is the bootstrap/sandbox for the auditor Claude Code plugin: what the plugin does, where the subagent/skill/hooks were installed (~/.claude), that .audit/sessions/ is git-ignored, and that .audit/reports/ holds audit output. Keep it to ~5-10 lines.",
+      "confidence": "high",
+      "status": "open"
+    },
+    {
+      "id": "no-claude-md-anchor",
+      "title": "No CLAUDE.md to anchor project intent and future audits",
+      "severity": "low",
+      "bucket": "maintainability",
+      "component": "docs",
+      "evidence": "No CLAUDE.md exists (repo root listing shows only README.md, .audit/, .git/). The audit rubric treats transcripts+CLAUDE.md as 'high' context confidence; its absence held this run to 'medium'.",
+      "why_it_matters": "The whole point of this repo is repeatable auditing. Without a CLAUDE.md capturing intent, conventions and the fact that this is a bootstrap sandbox, every future audit must reconstruct context from raw transcripts and can never reach 'high' confidence.",
+      "fix_prompt": "Create a CLAUDE.md at the repo root stating: this repo bootstraps the auditor plugin; the plugin's canonical files live under ~/.claude (agents/auditor.md, skills/audit/*); .audit/sessions/ is git-ignored and .audit/reports/ is committable; and there is intentionally no application code here. This gives future audits a 'high' context anchor.",
+      "confidence": "high",
+      "status": "open"
+    },
+    {
+      "id": "no-license-file",
+      "title": "No LICENSE file",
+      "severity": "low",
+      "bucket": "maintainability",
+      "component": "docs",
+      "evidence": "No LICENSE/LICENSE.* present (`ls LICENSE*` -> none).",
+      "why_it_matters": "Without a license the default is 'all rights reserved', which is fine for a private sandbox but ambiguous if any of this plugin tooling is ever shared or open-sourced.",
+      "fix_prompt": "If you intend to keep this private, ignore this. If the auditor plugin may be shared, add a LICENSE file (e.g. MIT) at the repo root.",
+      "confidence": "medium",
+      "status": "open"
+    }
+  ],
+  "instruction_audit": {
+    "ambiguities": [
+      {
+        "what_you_said": "Then run a first full audit of THIS project.",
+        "what_builder_assumed": "That the near-empty bootstrap repo (one README stub, no code) was itself the audit target, so the 'audit' has essentially no software to evaluate and produces only hygiene observations.",
+        "what_you_should_have_said": "Install the plugin here, then run the first REAL audit against <name a concrete project with actual code>. Treat this repo only as the install sandbox and just confirm the tooling works; don't expect a meaningful code audit of an empty repo."
+      },
+      {
+        "what_you_said": "Install it so it's available in ALL my projects ... If any piece can't be installed globally cleanly, install it for this project instead and tell me which.",
+        "what_builder_assumed": "Chose to wire the two hooks into ~/.claude/settings.json with an absolute script path (because ${CLAUDE_PLUGIN_ROOT} does not resolve outside a plugin context) and copied the agent/skill to the user-level ~/.claude directories.",
+        "what_you_should_have_said": "Install globally in ~/.claude. For the hooks specifically, tell me the exact file you edited and whether you used an absolute path or a plugin variable, and confirm the existing launcher hooks were merged, not overwritten."
+      },
+      {
+        "what_you_said": "Make sure raw session transcripts are never committed ... Confirm the .gitignore is correct.",
+        "what_builder_assumed": "A single-line `.audit/.gitignore` containing `sessions/` is sufficient, relying on the .gitignore living inside .audit/.",
+        "what_you_should_have_said": "Ensure .audit/sessions/ is git-ignored but .audit/reports/ remains committable, and prove it with `git check-ignore -v` on a sample transcript AND on a sample report file."
+      }
+    ],
+    "unimplemented_requests": [
+      "Within the archived transcript the session ends immediately after writing ~/.claude/settings.json (tool step 23); the requested step 5 'first full audit' and step 6 plain-language summary were not yet completed in that transcript. (This audit run now produces the report artifacts step 5/6 referred to.)",
+      "No evidence in the repo that scripts/backfill-sessions.js was run to completion or reported zero local sessions (step 4); only one archived transcript is present and it is the setup session itself."
+    ],
+    "standing_recommendations": [
+      "Add a CLAUDE.md whenever you start a repo you expect to audit repeatedly; it is the single highest-leverage change to move audits from 'medium' to 'high' context confidence.",
+      "Separate 'install the tooling' from 'audit a real project' into two distinct requests; conflating them makes a successful install look like a successful audit even when there is no code to inspect.",
+      "When you ask an agent to verify a configuration (git-ignore, hook wiring), also ask it to paste the exact verification command output; 'confirm it's correct' invites a claim rather than proof."
+    ]
+  },
+  "not_verified": [
+    "TypeScript type-check (npx tsc --noEmit): NOT APPLICABLE - no tsconfig.json or package.json in the repo.",
+    "ESLint (npx eslint .): NOT APPLICABLE - no ESLint config and no JS/TS source files tracked.",
+    "npm audit: NOT APPLICABLE - no package.json / lockfile.",
+    "pip-audit / pyflakes: NOT APPLICABLE - no Python files or requirements.",
+    "Supabase advisors / RLS review: NOT APPLICABLE - no Supabase project or migrations referenced.",
+    "Test suite / CI review: NOT APPLICABLE - no code to test and no .github workflows; absence is expected for an empty bootstrap repo and was not scored as a finding.",
+    "backfill-sessions.js execution result: NOT VERIFIED - read-only auditor did not run it (would be a mutating action); repo contains only the single setup-session transcript."
+  ]
+}
