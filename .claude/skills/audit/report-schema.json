@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AuditReport",
+  "type": "object",
+  "required": ["schema_version", "system", "timestamp", "score", "grade", "context_confidence", "findings", "instruction_audit", "sources", "not_verified"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "system": { "type": "string", "description": "System/platform name, e.g. 'KOSH FinOps'" },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "system_description": { "type": "string", "description": "One-paragraph proof of understanding from Phase 1" },
+    "score": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "grade": { "enum": ["A", "B", "C", "D"] },
+    "score_arithmetic": { "type": "string", "description": "e.g. '100 - 1x15 - 3x5 - 4x1 = 66'" },
+    "context_confidence": { "enum": ["high", "medium", "low"] },
+    "sources": {
+      "type": "object",
+      "properties": {
+        "transcripts_read": { "type": "array", "items": { "type": "string" } },
+        "claude_md": { "type": "boolean" },
+        "git_history": { "type": "boolean" },
+        "scanners_run": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "severity", "bucket", "evidence", "why_it_matters", "fix_prompt", "confidence"],
+        "properties": {
+          "id": { "type": "string", "description": "Stable slug, e.g. 'missing-auth-claims-api'" },
+          "title": { "type": "string" },
+          "severity": { "enum": ["critical", "moderate", "low"] },
+          "bucket": { "enum": ["security", "correctness", "data-integrity", "instruction-fidelity", "maintainability", "redundancy", "edge-cases", "agentic-safety"] },
+          "component": { "type": "string", "description": "frontend | backend | database | agent | infra | docs" },
+          "evidence": { "type": "string", "description": "file:line, scanner output, or transcript excerpt" },
+          "why_it_matters": { "type": "string", "description": "Plain language for a non-developer" },
+          "fix_prompt": { "type": "string", "description": "Ready-to-paste instruction for Claude Code to fix it" },
+          "confidence": { "enum": ["high", "medium", "low"] },
+          "first_seen": { "type": "string", "format": "date", "description": "Carry over from previous reports if finding persists" },
+          "status": { "enum": ["open", "recurring", "regressed"] }
+        }
+      }
+    },
+    "instruction_audit": {
+      "type": "object",
+      "properties": {
+        "ambiguities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "what_you_said": { "type": "string" },
+              "what_builder_assumed": { "type": "string" },
+              "what_you_should_have_said": { "type": "string" }
+            }
+          }
+        },
+        "unimplemented_requests": { "type": "array", "items": { "type": "string" } },
+        "standing_recommendations": { "type": "array", "items": { "type": "string" }, "description": "1-3 durable prompting-style improvements, informed by persistent memory" }
+      }
+    },
+    "not_verified": { "type": "array", "items": { "type": "string" }, "description": "Things that could not be checked and why" }
+  }
+}

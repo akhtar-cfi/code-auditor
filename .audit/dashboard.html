@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Regenerate the embedded data with: node .claude/scripts/build-dashboard.js -->
+</head>
+<body>
+<title>Audit Dashboard — code-auditor</title>
+<style>
+  :root{
+    --bg:#F4F6F9; --surface:#FFFFFF; --surface-2:#F7F9FC; --inset:#EEF2F8;
+    --ink:#182031; --muted:#586074; --faint:#8A93A6; --line:#E5E9F0; --line-strong:#D7DDE8;
+    --accent:#3B4EA0; --accent-2:#5566BE; --accent-weak:rgba(59,78,160,.09);
+    --crit:#C7402F; --crit-weak:rgba(199,64,47,.10);
+    --mod:#B0710F; --mod-weak:rgba(176,113,15,.13);
+    --low:#5E708A; --low-weak:rgba(94,112,138,.12);
+    --good:#2E8B63; --good-weak:rgba(46,139,99,.12);
+    --shadow:0 1px 2px rgba(24,32,49,.04), 0 6px 24px rgba(24,32,49,.06);
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    --sans:ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+    --r:14px; --r-sm:9px;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0F1420; --surface:#161C2A; --surface-2:#1B2333; --inset:#1F2838;
+      --ink:#E7EBF3; --muted:#A2ACC0; --faint:#6C778F; --line:#28303F; --line-strong:#333D4F;
+      --accent:#8391E8; --accent-2:#9AA6F0; --accent-weak:rgba(131,145,232,.15);
+      --crit:#E8705F; --crit-weak:rgba(232,112,95,.15);
+      --mod:#E0A64B; --mod-weak:rgba(224,166,75,.15);
+      --low:#93A2BC; --low-weak:rgba(147,162,188,.15);
+      --good:#57C08C; --good-weak:rgba(87,192,140,.15);
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 30px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="light"]{
+    --bg:#F4F6F9; --surface:#FFFFFF; --surface-2:#F7F9FC; --inset:#EEF2F8;
+    --ink:#182031; --muted:#586074; --faint:#8A93A6; --line:#E5E9F0; --line-strong:#D7DDE8;
+    --accent:#3B4EA0; --accent-2:#5566BE; --accent-weak:rgba(59,78,160,.09);
+    --crit:#C7402F; --crit-weak:rgba(199,64,47,.10);
+    --mod:#B0710F; --mod-weak:rgba(176,113,15,.13);
+    --low:#5E708A; --low-weak:rgba(94,112,138,.12);
+    --good:#2E8B63; --good-weak:rgba(46,139,99,.12);
+    --shadow:0 1px 2px rgba(24,32,49,.04), 0 6px 24px rgba(24,32,49,.06);
+  }
+  :root[data-theme="dark"]{
+    --bg:#0F1420; --surface:#161C2A; --surface-2:#1B2333; --inset:#1F2838;
+    --ink:#E7EBF3; --muted:#A2ACC0; --faint:#6C778F; --line:#28303F; --line-strong:#333D4F;
+    --accent:#8391E8; --accent-2:#9AA6F0; --accent-weak:rgba(131,145,232,.15);
+    --crit:#E8705F; --crit-weak:rgba(232,112,95,.15);
+    --mod:#E0A64B; --mod-weak:rgba(224,166,75,.15);
+    --low:#93A2BC; --low-weak:rgba(147,162,188,.15);
+    --good:#57C08C; --good-weak:rgba(87,192,140,.15);
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--sans); font-size:16px; line-height:1.55;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:1060px; margin:0 auto; padding:clamp(20px,4vw,44px) clamp(16px,4vw,32px) 72px}
+  .eyebrow{font-size:.72rem; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); font-weight:700}
+  .tnum{font-variant-numeric:tabular-nums}
+  .mono{font-family:var(--mono)}
+  a{color:var(--accent); text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* ---- top bar ---- */
+  .topbar{display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:22px}
+  .brand{display:flex; align-items:baseline; gap:10px}
+  .brand .mark{font-family:var(--serif); font-weight:600; font-size:1.05rem; letter-spacing:.01em}
+  .brand .mark b{color:var(--accent)}
+  .themebtn{
+    appearance:none; border:1px solid var(--line-strong); background:var(--surface); color:var(--muted);
+    font:inherit; font-size:.82rem; padding:7px 12px; border-radius:999px; cursor:pointer; display:inline-flex; gap:7px; align-items:center;
+  }
+  .themebtn:hover{color:var(--ink); border-color:var(--accent)}
+
+  /* ---- certificate header ---- */
+  .cert{
+    position:relative; background:var(--surface); border:1px solid var(--line); border-radius:var(--r);
+    box-shadow:var(--shadow); padding:clamp(22px,3.4vw,34px); overflow:hidden;
+    display:grid; grid-template-columns:1fr auto; gap:28px; align-items:center;
+  }
+  .cert::before{content:""; position:absolute; inset:0 0 auto 0; height:3px; background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+  .cert h1{font-family:var(--serif); font-weight:600; font-size:clamp(1.7rem,3.6vw,2.5rem); line-height:1.08; margin:.35rem 0 .1rem; letter-spacing:-.01em; text-wrap:balance}
+  .cert .sub{color:var(--muted); font-size:.95rem}
+  .cert .sub .dot{color:var(--faint); margin:0 .5ch}
+  .meta-pills{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px}
+  .pill{display:inline-flex; align-items:center; gap:7px; font-size:.78rem; font-weight:600; padding:5px 11px; border-radius:999px; border:1px solid var(--line-strong); color:var(--muted); background:var(--surface-2)}
+  .pill .swatch{width:8px; height:8px; border-radius:50%}
+  .pill.readonly{color:var(--accent); border-color:color-mix(in srgb,var(--accent) 35%,var(--line-strong)); background:var(--accent-weak)}
+
+  /* ---- gauge ---- */
+  .gauge{display:flex; flex-direction:column; align-items:center; gap:6px; min-width:186px}
+  .gauge svg{display:block}
+  .gauge .score{font-family:var(--mono); font-weight:600; font-size:2.9rem; line-height:1; letter-spacing:-.02em}
+  .gauge .of{font-size:.9rem; color:var(--faint)}
+  .gauge .grade{font-family:var(--serif); font-weight:600; font-size:1.05rem}
+  .gauge .cap{font-size:.74rem; color:var(--muted); text-align:center; max-width:190px; text-wrap:balance}
+
+  /* ---- section frame ---- */
+  section{margin-top:34px}
+  .sec-head{display:flex; align-items:baseline; justify-content:space-between; gap:14px; margin-bottom:14px}
+  .sec-head h2{font-family:var(--serif); font-weight:600; font-size:1.28rem; margin:0; letter-spacing:-.01em}
+  .sec-head .hint{font-size:.82rem; color:var(--faint)}
+
+  /* ---- stat tiles ---- */
+  .tiles{display:grid; grid-template-columns:repeat(4,1fr); gap:14px}
+  .tile{position:relative; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-sm); box-shadow:var(--shadow); padding:16px 16px 15px; overflow:hidden}
+  .tile .stripe{position:absolute; left:0; top:0; bottom:0; width:4px}
+  .tile .k{font-size:.74rem; text-transform:uppercase; letter-spacing:.09em; color:var(--muted); font-weight:600; display:flex; align-items:center; gap:7px}
+  .tile .k .swatch{width:9px;height:9px;border-radius:50%}
+  .tile .v{font-family:var(--mono); font-size:2rem; font-weight:600; line-height:1.1; margin-top:8px}
+  .tile .cx{font-size:.76rem; color:var(--faint); margin-top:1px}
+  .tile.crit .stripe{background:var(--crit)} .tile.crit .v{color:var(--crit)}
+  .tile.mod .stripe{background:var(--mod)} .tile.mod .v{color:var(--mod)}
+  .tile.low .stripe{background:var(--low)} .tile.low .v{color:var(--low)}
+  .tile.ctx .stripe{background:var(--accent)}
+  .tile.ctx .v{font-size:1.35rem; text-transform:capitalize; color:var(--accent); margin-top:12px}
+
+  /* ---- trend ---- */
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-sm); box-shadow:var(--shadow)}
+  .trend{padding:18px 20px 8px}
+  .trend .legend{display:flex; gap:16px; flex-wrap:wrap; font-size:.76rem; color:var(--muted); margin-top:2px}
+  .trend .legend b{color:var(--ink); font-family:var(--mono); font-weight:600}
+  .trendsvg{width:100%; height:140px; overflow:visible}
+
+  /* ---- findings ---- */
+  .filters{display:flex; gap:8px; flex-wrap:wrap}
+  .chip{appearance:none; font:inherit; font-size:.8rem; font-weight:600; cursor:pointer; padding:6px 13px; border-radius:999px; border:1px solid var(--line-strong); background:var(--surface); color:var(--muted); display:inline-flex; gap:8px; align-items:center}
+  .chip .n{font-family:var(--mono); color:var(--faint)}
+  .chip[aria-pressed="true"]{background:var(--ink); color:var(--surface); border-color:var(--ink)}
+  .chip[aria-pressed="true"] .n{color:var(--surface)}
+  .chip:hover{border-color:var(--accent)}
+  .findings{display:flex; flex-direction:column; gap:14px; margin-top:6px}
+  .finding{position:relative; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-sm); box-shadow:var(--shadow); padding:18px 20px 18px 24px; overflow:hidden}
+  .finding>.edge{position:absolute; left:0; top:0; bottom:0; width:5px}
+  .finding.crit>.edge{background:var(--crit)} .finding.mod>.edge{background:var(--mod)} .finding.low>.edge{background:var(--low)}
+  .f-top{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:9px}
+  .sev{font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; padding:3px 9px; border-radius:6px}
+  .sev.crit{color:var(--crit); background:var(--crit-weak)} .sev.mod{color:var(--mod); background:var(--mod-weak)} .sev.low{color:var(--low); background:var(--low-weak)}
+  .tag{font-size:.72rem; font-weight:600; color:var(--muted); padding:3px 9px; border:1px solid var(--line-strong); border-radius:6px; background:var(--surface-2)}
+  .tag.conf{margin-left:auto; color:var(--faint)}
+  .finding h3{font-size:1.02rem; font-weight:650; margin:.1rem 0 .5rem; letter-spacing:-.005em}
+  .evidence{font-family:var(--mono); font-size:.8rem; color:var(--muted); background:var(--inset); border:1px solid var(--line); border-radius:8px; padding:9px 12px; overflow-x:auto; white-space:pre-wrap; word-break:break-word}
+  .why{margin:11px 0 0; color:var(--ink)}
+  .why .lab{font-size:.72rem; text-transform:uppercase; letter-spacing:.08em; color:var(--faint); font-weight:700; display:block; margin-bottom:2px}
+  .fix{margin-top:12px; border:1px solid var(--line); border-radius:8px; overflow:hidden}
+  .fix summary{list-style:none; cursor:pointer; display:flex; align-items:center; gap:9px; padding:9px 12px; font-size:.8rem; font-weight:600; color:var(--accent); background:var(--accent-weak)}
+  .fix summary::-webkit-details-marker{display:none}
+  .fix summary .chev{transition:transform .18s ease}
+  .fix[open] summary .chev{transform:rotate(90deg)}
+  .fix .body{position:relative}
+  .fix pre{margin:0; font-family:var(--mono); font-size:.8rem; line-height:1.55; color:var(--ink); background:var(--surface-2); padding:14px 14px 16px; overflow-x:auto; white-space:pre-wrap; word-break:break-word}
+  .copy{position:absolute; top:9px; right:9px; appearance:none; font:inherit; font-size:.72rem; font-weight:600; cursor:pointer; border:1px solid var(--line-strong); background:var(--surface); color:var(--muted); padding:4px 10px; border-radius:6px}
+  .copy:hover{color:var(--ink); border-color:var(--accent)}
+  .copy.ok{color:var(--good); border-color:var(--good)}
+  .empty{color:var(--faint); font-size:.9rem; padding:22px; text-align:center; border:1px dashed var(--line-strong); border-radius:var(--r-sm)}
+
+  /* ---- instruction audit ---- */
+  .amb{display:flex; flex-direction:column; gap:16px}
+  .amb-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-sm); box-shadow:var(--shadow); padding:6px 4px}
+  .amb-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line)}
+  .amb-col{background:var(--surface); padding:15px 16px}
+  .amb-col .lab{font-size:.7rem; text-transform:uppercase; letter-spacing:.08em; font-weight:700; margin-bottom:6px; display:flex; align-items:center; gap:7px}
+  .amb-col .lab .d{width:8px;height:8px;border-radius:50%}
+  .amb-col.said .lab{color:var(--muted)} .amb-col.said .lab .d{background:var(--faint)}
+  .amb-col.assumed .lab{color:var(--mod)} .amb-col.assumed .lab .d{background:var(--mod)}
+  .amb-col.better .lab{color:var(--good)} .amb-col.better .lab .d{background:var(--good)}
+  .amb-col p{margin:0; font-size:.9rem; color:var(--ink)}
+  .amb-col.assumed{background:var(--mod-weak)} .amb-col.better{background:var(--good-weak)}
+  .lists{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:16px}
+  @media (max-width:720px){ .lists{grid-template-columns:1fr} }
+  .listcard{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-sm); box-shadow:var(--shadow); padding:16px 18px}
+  .listcard h4{margin:0 0 10px; font-size:.95rem; font-family:var(--serif); font-weight:600}
+  .listcard ul{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:10px}
+  .listcard li{font-size:.88rem; color:var(--muted); padding-left:20px; position:relative; line-height:1.5}
+  .listcard li::before{content:""; position:absolute; left:0; top:.55em; width:7px; height:7px; border-radius:2px; background:var(--accent)}
+  .listcard.rec li::before{background:var(--good); border-radius:50%}
+
+  /* ---- meta footer ---- */
+  .metagrid{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  @media (max-width:720px){ .metagrid{grid-template-columns:1fr} .tiles{grid-template-columns:1fr 1fr} .cert{grid-template-columns:1fr; text-align:left} .gauge{justify-self:start} .amb-grid{grid-template-columns:1fr} }
+  .metacard{background:var(--surface); border:1px solid var(--line); border-radius:var(--r-sm); box-shadow:var(--shadow); padding:16px 18px; font-size:.85rem}
+  .metacard h4{margin:0 0 10px; font-size:.72rem; text-transform:uppercase; letter-spacing:.09em; color:var(--faint); font-weight:700}
+  .kv{display:flex; justify-content:space-between; gap:12px; padding:5px 0; border-bottom:1px dashed var(--line); color:var(--muted)}
+  .kv:last-child{border-bottom:0}
+  .kv b{color:var(--ink); font-weight:600}
+  .kv .yes{color:var(--good); font-weight:600} .kv .no{color:var(--faint); font-weight:600}
+  .taglist{display:flex; flex-wrap:wrap; gap:7px}
+  .taglist span{font-size:.76rem; color:var(--muted); background:var(--surface-2); border:1px solid var(--line); border-radius:6px; padding:3px 9px; font-family:var(--mono)}
+  .arith{font-family:var(--mono); font-size:.82rem; color:var(--muted); background:var(--inset); border:1px solid var(--line); border-radius:8px; padding:10px 12px; overflow-x:auto}
+  .nv li{color:var(--muted); font-size:.83rem}
+  footer.foot{margin-top:40px; text-align:center; color:var(--faint); font-size:.78rem; line-height:1.6}
+  @media (prefers-reduced-motion:reduce){ *{animation:none!important; transition:none!important} }
+</style>
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand"><span class="mark"><b>◆</b> Auditor</span><span style="color:var(--faint);font-size:.85rem">audit dashboard</span></div>
+    <button class="themebtn" id="themeToggle" type="button" aria-label="Toggle light or dark theme"><span id="themeIcon">☾</span><span id="themeLabel">Dark</span></button>
+  </div>
+
+  <header class="cert">
+    <div>
+      <div class="eyebrow">Independent read-only audit</div>
+      <h1 id="sysName">—</h1>
+      <div class="sub" id="sysSub">—</div>
+      <div class="meta-pills" id="headPills"></div>
+    </div>
+    <div class="gauge">
+      <svg width="176" height="176" viewBox="0 0 176 176" role="img" aria-labelledby="gaugeTitle">
+        <title id="gaugeTitle">Audit score</title>
+        <circle cx="88" cy="88" r="76" fill="none" stroke="var(--line)" stroke-width="13"></circle>
+        <circle id="gaugeArc" cx="88" cy="88" r="76" fill="none" stroke="var(--good)" stroke-width="13"
+                stroke-linecap="round" transform="rotate(-90 88 88)" stroke-dasharray="477.5" stroke-dashoffset="477.5"></circle>
+        <text x="88" y="82" text-anchor="middle" class="score" id="gScore" fill="var(--ink)">–</text>
+        <text x="88" y="104" text-anchor="middle" class="of" id="gOf" fill="var(--faint)">/ 100</text>
+      </svg>
+      <div class="grade" id="gGrade">Grade —</div>
+      <div class="cap" id="gCap"></div>
+    </div>
+  </header>
+
+  <section>
+    <div class="sec-head"><h2>Findings at a glance</h2><span class="hint" id="glanceHint"></span></div>
+    <div class="tiles">
+      <div class="tile crit"><span class="stripe"></span><div class="k"><span class="swatch" style="background:var(--crit)"></span>Critical</div><div class="v tnum" id="cCrit">0</div><div class="cx">−15 pts each</div></div>
+      <div class="tile mod"><span class="stripe"></span><div class="k"><span class="swatch" style="background:var(--mod)"></span>Moderate</div><div class="v tnum" id="cMod">0</div><div class="cx">−5 pts each</div></div>
+      <div class="tile low"><span class="stripe"></span><div class="k"><span class="swatch" style="background:var(--low)"></span>Low</div><div class="v tnum" id="cLow">0</div><div class="cx">−1 pt each</div></div>
+      <div class="tile ctx"><span class="stripe"></span><div class="k"><span class="swatch" style="background:var(--accent)"></span>Context</div><div class="v" id="cCtx">—</div><div class="cx">confidence in intent</div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>Score over time</h2><span class="hint">every audit adds a point</span></div>
+    <div class="card trend">
+      <svg class="trendsvg" id="trendSvg" preserveAspectRatio="none" aria-label="Score trend chart"></svg>
+      <div class="legend" id="trendLegend"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>Findings</h2></div>
+    <div class="filters" id="filters"></div>
+    <div class="findings" id="findings"></div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>Auditing your instructions</h2><span class="hint">the auditor reviews your prompts too</span></div>
+    <div class="amb" id="ambList"></div>
+    <div class="lists">
+      <div class="listcard"><h4>Not built / left open</h4><ul id="unimpl"></ul></div>
+      <div class="listcard rec"><h4>Standing recommendations</h4><ul id="recs"></ul></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>How this score was reached</h2></div>
+    <div class="metagrid">
+      <div class="metacard">
+        <h4>Scoring arithmetic</h4>
+        <div class="arith" id="arith">—</div>
+        <div style="height:12px"></div>
+        <h4>Sources used</h4>
+        <div class="kv"><span>CLAUDE.md present</span><b id="srcClaude">—</b></div>
+        <div class="kv"><span>Git history read</span><b id="srcGit">—</b></div>
+        <div class="kv"><span>Transcripts read</span><b class="tnum" id="srcTx">—</b></div>
+      </div>
+      <div class="metacard">
+        <h4>Scanners run</h4>
+        <div class="taglist" id="scanners" style="margin-bottom:14px"></div>
+        <h4>Not verified <span style="text-transform:none;letter-spacing:0;color:var(--faint);font-weight:400">(honestly recorded)</span></h4>
+        <ul class="nv" id="notVerified" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px"></ul>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot" id="foot">—</footer>
+</div>
+
+<script id="audit-data" type="application/json">
+{"generated":"2026-07-26","reports":[{"schema_version":"1.0","system":"code-auditor (auditor-plugin bootstrap repo)","timestamp":"2026-07-25T20:45:00Z","system_description":"The 'code-auditor' repository is an essentially empty Git repo used as a bootstrap sandbox for installing the 'auditor' Claude Code plugin itself. `git ls-files` shows a single tracked file, README.md, whose entire content is the string '# code-auditor'. There is no application code, no package.json/tsconfig/manifest, no database, no API routes, no frontend, no tests, and no CI. The only other on-disk content is `.audit/`, which holds `.audit/.gitignore` (ignoring `sessions/`) and one archived session transcript (`.audit/sessions/2026-07-25-03549eb0.jsonl`, git-ignored). That transcript records the user asking Claude Code to unzip and globally install the auditor plugin (subagent + audit skill + SessionEnd/PreCompact hooks), ensure transcripts stay git-ignored, backfill local sessions, and run a first audit. There is therefore almost nothing to audit as software; this report evaluates the repo's hygiene and the setup instructions.","score":97,"grade":"A","score_arithmetic":"100 - (0 x 15) - (0 x 5) - (3 x 1) = 97; context_confidence=medium so no low-confidence cap applies; floor(97)=97.","context_confidence":"medium","sources":{"transcripts_read":[".audit/sessions/2026-07-25-03549eb0.jsonl"],"claude_md":false,"git_history":true,"scanners_run":["secret-grep (tracked files)","git ls-files | grep -i env","git check-ignore (transcript)"]},"findings":[{"id":"readme-one-line-stub","title":"README.md is a one-line stub with no project description","severity":"low","bucket":"maintainability","component":"docs","evidence":"README.md full content is '# code-auditor' (14 bytes; `cat README.md`). It is the only tracked file (`git ls-files` -> 1 file).","why_it_matters":"Anyone opening this repo (including a future audit run) has no idea what it is for, that it is a plugin-bootstrap sandbox, or where the auditor tooling actually lives. A couple of sentences would prevent confusion later.","fix_prompt":"Update README.md to briefly describe that this repo is the bootstrap/sandbox for the auditor Claude Code plugin: what the plugin does, where the subagent/skill/hooks were installed (~/.claude), that .audit/sessions/ is git-ignored, and that .audit/reports/ holds audit output. Keep it to ~5-10 lines.","confidence":"high","status":"open"},{"id":"no-claude-md-anchor","title":"No CLAUDE.md to anchor project intent and future audits","severity":"low","bucket":"maintainability","component":"docs","evidence":"No CLAUDE.md exists (repo root listing shows only README.md, .audit/, .git/). The audit rubric treats transcripts+CLAUDE.md as 'high' context confidence; its absence held this run to 'medium'.","why_it_matters":"The whole point of this repo is repeatable auditing. Without a CLAUDE.md capturing intent, conventions and the fact that this is a bootstrap sandbox, every future audit must reconstruct context from raw transcripts and can never reach 'high' confidence.","fix_prompt":"Create a CLAUDE.md at the repo root stating: this repo bootstraps the auditor plugin; the plugin's canonical files live under ~/.claude (agents/auditor.md, skills/audit/*); .audit/sessions/ is git-ignored and .audit/reports/ is committable; and there is intentionally no application code here. This gives future audits a 'high' context anchor.","confidence":"high","status":"open"},{"id":"no-license-file","title":"No LICENSE file","severity":"low","bucket":"maintainability","component":"docs","evidence":"No LICENSE/LICENSE.* present (`ls LICENSE*` -> none).","why_it_matters":"Without a license the default is 'all rights reserved', which is fine for a private sandbox but ambiguous if any of this plugin tooling is ever shared or open-sourced.","fix_prompt":"If you intend to keep this private, ignore this. If the auditor plugin may be shared, add a LICENSE file (e.g. MIT) at the repo root.","confidence":"medium","status":"open"}],"instruction_audit":{"ambiguities":[{"what_you_said":"Then run a first full audit of THIS project.","what_builder_assumed":"That the near-empty bootstrap repo (one README stub, no code) was itself the audit target, so the 'audit' has essentially no software to evaluate and produces only hygiene observations.","what_you_should_have_said":"Install the plugin here, then run the first REAL audit against <name a concrete project with actual code>. Treat this repo only as the install sandbox and just confirm the tooling works; don't expect a meaningful code audit of an empty repo."},{"what_you_said":"Install it so it's available in ALL my projects ... If any piece can't be installed globally cleanly, install it for this project instead and tell me which.","what_builder_assumed":"Chose to wire the two hooks into ~/.claude/settings.json with an absolute script path (because ${CLAUDE_PLUGIN_ROOT} does not resolve outside a plugin context) and copied the agent/skill to the user-level ~/.claude directories.","what_you_should_have_said":"Install globally in ~/.claude. For the hooks specifically, tell me the exact file you edited and whether you used an absolute path or a plugin variable, and confirm the existing launcher hooks were merged, not overwritten."},{"what_you_said":"Make sure raw session transcripts are never committed ... Confirm the .gitignore is correct.","what_builder_assumed":"A single-line `.audit/.gitignore` containing `sessions/` is sufficient, relying on the .gitignore living inside .audit/.","what_you_should_have_said":"Ensure .audit/sessions/ is git-ignored but .audit/reports/ remains committable, and prove it with `git check-ignore -v` on a sample transcript AND on a sample report file."}],"unimplemented_requests":["Within the archived transcript the session ends immediately after writing ~/.claude/settings.json (tool step 23); the requested step 5 'first full audit' and step 6 plain-language summary were not yet completed in that transcript. (This audit run now produces the report artifacts step 5/6 referred to.)","No evidence in the repo that scripts/backfill-sessions.js was run to completion or reported zero local sessions (step 4); only one archived transcript is present and it is the setup session itself."],"standing_recommendations":["Add a CLAUDE.md whenever you start a repo you expect to audit repeatedly; it is the single highest-leverage change to move audits from 'medium' to 'high' context confidence.","Separate 'install the tooling' from 'audit a real project' into two distinct requests; conflating them makes a successful install look like a successful audit even when there is no code to inspect.","When you ask an agent to verify a configuration (git-ignore, hook wiring), also ask it to paste the exact verification command output; 'confirm it's correct' invites a claim rather than proof."]},"not_verified":["TypeScript type-check (npx tsc --noEmit): NOT APPLICABLE - no tsconfig.json or package.json in the repo.","ESLint (npx eslint .): NOT APPLICABLE - no ESLint config and no JS/TS source files tracked.","npm audit: NOT APPLICABLE - no package.json / lockfile.","pip-audit / pyflakes: NOT APPLICABLE - no Python files or requirements.","Supabase advisors / RLS review: NOT APPLICABLE - no Supabase project or migrations referenced.","Test suite / CI review: NOT APPLICABLE - no code to test and no .github workflows; absence is expected for an empty bootstrap repo and was not scored as a finding.","backfill-sessions.js execution result: NOT VERIFIED - read-only auditor did not run it (would be a mutating action); repo contains only the single setup-session transcript."]}]}
+</script>
+
+<script>
+(function(){
+  "use strict";
+  var DATA = JSON.parse(document.getElementById('audit-data').textContent);
+  var reports = (DATA.reports||[]).slice().sort(function(a,b){return new Date(b.timestamp)-new Date(a.timestamp);});
+  var R = reports[0];
+  var $ = function(id){return document.getElementById(id);};
+  var esc = function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+  var SEV = {critical:{k:'crit',label:'Critical'},moderate:{k:'mod',label:'Moderate'},low:{k:'low',label:'Low'}};
+  var fmtDate = function(iso){try{var d=new Date(iso);return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});}catch(e){return iso;}};
+
+  // ---- theme toggle ----
+  var root=document.documentElement;
+  function sysDark(){return window.matchMedia && window.matchMedia('(prefers-color-scheme:dark)').matches;}
+  function isDark(){var t=root.getAttribute('data-theme'); return t?t==='dark':sysDark();}
+  function paintToggle(){var d=isDark(); $('themeIcon').textContent=d?'☀':'☾'; $('themeLabel').textContent=d?'Light':'Dark';}
+  $('themeToggle').addEventListener('click',function(){ root.setAttribute('data-theme', isDark()?'light':'dark'); paintToggle(); draw(); });
+  paintToggle();
+
+  // ---- header ----
+  $('sysName').textContent = R.system.replace(/\s*\(.+\)\s*$/,'');
+  $('sysSub').innerHTML = esc(R.system) + '<span class="dot">·</span>audited '+esc(fmtDate(R.timestamp))+'<span class="dot">·</span>read-only';
+  var gradeCaps={A:'Ship-ready pending a human spot-check.',B:'Fix the Moderates before real users.',C:'A structured fix session is needed.',D:'Do not use with real data or money yet.'};
+  $('gScore').textContent = R.score;
+  $('gGrade').textContent = 'Grade '+R.grade;
+  $('gCap').textContent = gradeCaps[R.grade]||'';
+  var gradeColor={A:'var(--good)',B:'var(--accent)',C:'var(--mod)',D:'var(--crit)'}[R.grade]||'var(--accent)';
+  var C=2*Math.PI*76;
+  var arc=$('gaugeArc'); arc.style.stroke=gradeColor; arc.setAttribute('stroke-dasharray',C.toFixed(1));
+  arc.setAttribute('stroke-dashoffset',(C*(1-R.score/100)).toFixed(1));
+  var pills=[{t:R.grade+' grade',c:gradeColor},{t:R.context_confidence+' context',c:'var(--accent)'},{t:'schema v'+R.schema_version,c:'var(--faint)'}];
+  $('headPills').innerHTML = '<span class="pill readonly"><span class="swatch" style="background:currentColor"></span>read-only auditor</span>' +
+    pills.map(function(p){return '<span class="pill"><span class="swatch" style="background:'+p.c+'"></span>'+esc(p.t)+'</span>';}).join('');
+
+  // ---- tiles ----
+  var counts={critical:0,moderate:0,low:0};
+  (R.findings||[]).forEach(function(f){if(counts[f.severity]!=null)counts[f.severity]++;});
+  $('cCrit').textContent=counts.critical; $('cMod').textContent=counts.moderate; $('cLow').textContent=counts.low;
+  $('cCtx').textContent=R.context_confidence;
+  var total=(R.findings||[]).length;
+  $('glanceHint').textContent = total+' finding'+(total===1?'':'s')+' · '+counts.critical+' critical, '+counts.moderate+' moderate, '+counts.low+' low';
+
+  // ---- findings render + filter ----
+  var activeFilter='all';
+  function renderFindings(){
+    var host=$('findings'); var list=(R.findings||[]).filter(function(f){return activeFilter==='all'||f.severity===activeFilter;});
+    var order={critical:0,moderate:1,low:2};
+    list.sort(function(a,b){return (order[a.severity]-order[b.severity]);});
+    if(!list.length){host.innerHTML='<div class="empty">No '+esc(activeFilter)+' findings — nothing to show here.</div>';return;}
+    host.innerHTML=list.map(function(f,i){
+      var s=SEV[f.severity]||SEV.low;
+      return '<article class="finding '+s.k+'"><span class="edge"></span>'+
+        '<div class="f-top"><span class="sev '+s.k+'">'+s.label+'</span>'+
+        '<span class="tag">'+esc(f.bucket)+'</span>'+ (f.component?'<span class="tag">'+esc(f.component)+'</span>':'')+
+        '<span class="tag conf">'+esc(f.confidence)+' confidence</span></div>'+
+        '<h3>'+esc(f.title)+'</h3>'+
+        '<div class="evidence">'+esc(f.evidence)+'</div>'+
+        '<div class="why"><span class="lab">Why it matters</span>'+esc(f.why_it_matters)+'</div>'+
+        '<details class="fix"><summary><span class="chev">▸</span>Copy-paste fix prompt for Claude Code</summary>'+
+        '<div class="body"><button class="copy" type="button" data-i="'+i+'">Copy</button><pre id="fix'+i+'">'+esc(f.fix_prompt)+'</pre></div></details>'+
+        '</article>';
+    }).join('');
+    Array.prototype.forEach.call(host.querySelectorAll('.copy'),function(btn){
+      btn.addEventListener('click',function(){
+        var pre=host.querySelector('#fix'+btn.getAttribute('data-i')); var txt=pre.textContent;
+        var done=function(){btn.textContent='Copied ✓';btn.classList.add('ok');setTimeout(function(){btn.textContent='Copy';btn.classList.remove('ok');},1600);};
+        if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallback(txt);done();});}
+        else{fallback(txt);done();}
+      });
+    });
+    function fallback(t){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);}
+  }
+  var fdefs=[{k:'all',label:'All',n:total},{k:'critical',label:'Critical',n:counts.critical},{k:'moderate',label:'Moderate',n:counts.moderate},{k:'low',label:'Low',n:counts.low}];
+  $('filters').innerHTML=fdefs.map(function(f){return '<button class="chip" type="button" data-k="'+f.k+'" aria-pressed="'+(f.k==='all')+'">'+f.label+' <span class="n">'+f.n+'</span></button>';}).join('');
+  Array.prototype.forEach.call($('filters').querySelectorAll('.chip'),function(c){
+    c.addEventListener('click',function(){activeFilter=c.getAttribute('data-k');
+      Array.prototype.forEach.call($('filters').querySelectorAll('.chip'),function(x){x.setAttribute('aria-pressed',x===c);});
+      renderFindings();});
+  });
+  renderFindings();
+
+  // ---- instruction audit ----
+  var ia=R.instruction_audit||{};
+  $('ambList').innerHTML=(ia.ambiguities||[]).map(function(a){
+    return '<div class="amb-card"><div class="amb-grid">'+
+      '<div class="amb-col said"><div class="lab"><span class="d"></span>You said</div><p>'+esc(a.what_you_said)+'</p></div>'+
+      '<div class="amb-col assumed"><div class="lab"><span class="d"></span>Builder assumed</div><p>'+esc(a.what_builder_assumed)+'</p></div>'+
+      '<div class="amb-col better"><div class="lab"><span class="d"></span>You should have said</div><p>'+esc(a.what_you_should_have_said)+'</p></div>'+
+      '</div></div>';
+  }).join('') || '<div class="empty">No instruction ambiguities recorded.</div>';
+  $('unimpl').innerHTML=(ia.unimplemented_requests||[]).map(function(t){return '<li>'+esc(t)+'</li>';}).join('')||'<li style="color:var(--faint)">None.</li>';
+  $('recs').innerHTML=(ia.standing_recommendations||[]).map(function(t){return '<li>'+esc(t)+'</li>';}).join('')||'<li style="color:var(--faint)">None.</li>';
+
+  // ---- meta ----
+  $('arith').textContent=R.score_arithmetic||'';
+  var src=R.sources||{};
+  $('srcClaude').outerHTML='<b id="srcClaude" class="'+(src.claude_md?'yes':'no')+'">'+(src.claude_md?'Yes':'No')+'</b>';
+  $('srcGit').outerHTML='<b id="srcGit" class="'+(src.git_history?'yes':'no')+'">'+(src.git_history?'Yes':'No')+'</b>';
+  $('srcTx').textContent=(src.transcripts_read||[]).length;
+  $('scanners').innerHTML=(src.scanners_run||[]).map(function(s){return '<span>'+esc(s)+'</span>';}).join('');
+  $('notVerified').innerHTML=(R.not_verified||[]).map(function(s){return '<li>'+esc(s)+'</li>';}).join('');
+  $('foot').innerHTML='Generated '+esc(DATA.generated)+' · read-only audit · scores comparable only while rubric v1.0 is unchanged · raw transcripts stay git-ignored';
+
+  // ---- trend chart ----
+  function draw(){
+    var svg=$('trendSvg'); var W=svg.clientWidth||900, H=140;
+    var pad={l:34,r:16,t:14,b:24};
+    var pts=reports.slice().reverse().map(function(r){return {x:new Date(r.timestamp),score:r.score,grade:r.grade};});
+    var iw=W-pad.l-pad.r, ih=H-pad.t-pad.b;
+    var yMin=50,yMax=100;
+    var Y=function(v){return pad.t+ih*(1-(v-yMin)/(yMax-yMin));};
+    var X=function(i){return pts.length<=1?pad.l+iw/2:pad.l+iw*(i/(pts.length-1));};
+    var cs=getComputedStyle(document.documentElement);
+    var accent=cs.getPropertyValue('--accent').trim(), line=cs.getPropertyValue('--line').trim(),
+        faint=cs.getPropertyValue('--faint').trim(), good=cs.getPropertyValue('--good').trim(),
+        ink=cs.getPropertyValue('--ink').trim(), surf=cs.getPropertyValue('--surface').trim();
+    var g='';
+    [60,75,90].forEach(function(t){var y=Y(t);g+='<line x1="'+pad.l+'" y1="'+y+'" x2="'+(W-pad.r)+'" y2="'+y+'" stroke="'+line+'" stroke-width="1" stroke-dasharray="3 4"/>'+
+      '<text x="'+(pad.l-8)+'" y="'+(y+3)+'" text-anchor="end" font-size="10" fill="'+faint+'" font-family="var(--mono)">'+t+'</text>';});
+    if(pts.length===1){
+      var x=X(0),y=Y(pts[0].score);
+      g+='<line x1="'+pad.l+'" y1="'+y+'" x2="'+(W-pad.r)+'" y2="'+y+'" stroke="'+accent+'" stroke-width="1.5" opacity=".35"/>';
+      g+='<circle cx="'+x+'" cy="'+y+'" r="6" fill="'+good+'" stroke="'+surf+'" stroke-width="2.5"/>';
+      g+='<text x="'+x+'" y="'+(y-13)+'" text-anchor="middle" font-size="12" fill="'+ink+'" font-family="var(--mono)" font-weight="600">'+pts[0].score+'</text>';
+      g+='<text x="'+x+'" y="'+(H-6)+'" text-anchor="middle" font-size="10" fill="'+faint+'">'+fmtDate(pts[0].x.toISOString())+'</text>';
+    } else {
+      var dline=pts.map(function(p,i){return (i?'L':'M')+X(i)+' '+Y(p.score);}).join(' ');
+      var darea=dline+' L'+X(pts.length-1)+' '+Y(yMin)+' L'+X(0)+' '+Y(yMin)+' Z';
+      g+='<path d="'+darea+'" fill="'+accent+'" opacity=".10"/>';
+      g+='<path d="'+dline+'" fill="none" stroke="'+accent+'" stroke-width="2.5" stroke-linejoin="round"/>';
+      pts.forEach(function(p,i){var last=i===pts.length-1;g+='<circle cx="'+X(i)+'" cy="'+Y(p.score)+'" r="'+(last?5.5:3.5)+'" fill="'+(last?good:accent)+'" stroke="'+surf+'" stroke-width="2"/>';
+        if(last)g+='<text x="'+X(i)+'" y="'+(Y(p.score)-12)+'" text-anchor="middle" font-size="12" fill="'+ink+'" font-family="var(--mono)" font-weight="600">'+p.score+'</text>';});
+    }
+    svg.innerHTML=g;
+    $('trendLegend').innerHTML='Latest <b>'+R.score+'/100</b> ('+R.grade+')  ·  '+reports.length+' audit'+(reports.length===1?'':'s')+' on record  ·  grade bands: A ≥ 90, B 75–89, C 60–74, D &lt; 60';
+  }
+  draw();
+  window.addEventListener('resize',draw);
+})();
+</script>
+</body>
+</html>
