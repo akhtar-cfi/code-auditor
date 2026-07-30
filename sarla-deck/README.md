@@ -1,28 +1,35 @@
 # Aerial EMS — Crashfree India × Sarla Aviation deck
 
 Partnership proposal deck, written from **Crashfree India → Sarla Aviation** point of view.
-Reworked from the earlier IRSC-council draft (`v6`).
 
-**Deliverable:** `CFI_AerialEMSIndia_SarlaProposal_v7_2026-07-27.pptx` (19 slides, 16:9, fonts embedded).
+**Deliverable:** `CFI_AerialEMSIndia_SarlaProposal_v8_2026-07-30.pptx` (20 slides, 16:9, fonts embedded).
+A `_no-embedded-fonts` fallback is produced by the same build for maximum importer compatibility.
 
-## Narrative arc
-1. **Understanding & value** — read-back of what Sarla wants; what CFI can (and honestly cannot) add — "sow the seeds", don't claim to fix the whole ecosystem.
-2. **The opportunity** — aviation stack advancing vs. post-crash-care stack absent; Sanjeevani is a *helicopter* HEMS precedent, **not** an eVTOL proof point.
-3. **What we would build** — the India Post-Crash Care Index, five workstreams, the NRSB working-group play (join WG-5 + WG-3 jointly), the Startup Policy Forum coalition, and an IRSC-backed corridor pilot for Sarla's medical eVTOL.
-4. **Structure & next steps** — roles (IRSC convener/facilitator, CFI implementor, Sarla funder) + independence clause; stakeholders to engage; three immediate actions.
-5. **Appendix** — Sanjeevani detail, regulatory position, four-country benchmark, sources.
+## What changed in v8 (client feedback)
+- **Pilot is certification-first.** No promise of real patient missions. A gated sequence — desktop feasibility → simulated missions → non-patient flight trials → **certification gate** → medically-governed demonstration. A corridor pilot measures dispatch feasibility, time saved, reliability, cost, safety and mission suitability; it cannot show "lives saved" (Cochrane).
+- **Facts corrected:** post-crash care "fragmented", not "barely exists"; Sanjeevani a *precedent*, not a clinical template; "no publicly documented national HEMS framework"; HEMS "often weather-constrained; Sanjeevani scoped sunrise-to-sunset"; "no civil-certified eVTOL identified (verify with DGCA)".
+- **Index reframed:** WHO Pillar 5 is a policy framework, not the ranking method; a **state maturity assessment, not a league table**; "high-fatality, high-transfer-delay clusters", not "preventable-fatality black-spots"; a cluster is not automatically a corridor; the analysis "identifies where aerial response warrants feasibility assessment" and must be able to conclude a platform is *not* viable.
+- **NRSB:** framed as a pre-existing channel CFI already engages independently (WG-2, WG-5); Sarla contributes disclosed technical inputs only; WG names/deadline sourced to the NRSB invitation, not a public notice.
+- **SPF:** verified facts only; engagement is exploratory and the evidence work does not depend on it.
+- **Governance restored:** the eight conflict-of-interest controls, a governance diagram (funder → firewall → implementor → independent chair), and the right to publish.
+- **Design:** repeated card grids replaced with a regulatory timeline, an evidence-to-decision flow, an index data-method slide, a gated pilot pathway and a governance diagram; copy cut ~30%; AI/sales phrasing and production text removed.
+- **Export fix:** all shape coordinates coerced to integer EMU (float EMUs were tripping strict importers and dropping slides). Verified: 20 slides survive a python-pptx round-trip.
 
 ## Rebuild
 ```bash
 cd build
-python3 build_deck.py          # writes CFI_AerialEMS_Sarla_v7.pptx
-python3 audit.py               # metric QA: geometry bounds + real-font text-fit
-python3 embed_fonts.py CFI_AerialEMS_Sarla_v7.pptx   # embed Montserrat + Geist
+python3 build_deck.py        # writes CFI_AerialEMS_Sarla_v8.pptx (20 slides)
+python3 audit.py             # metric QA: geometry bounds + real-font text-fit
+python3 embed_fonts.py CFI_AerialEMS_Sarla_v8.pptx   # embed Montserrat + Geist
 ```
-Requires Montserrat + Geist TTFs in `~/.fonts`, `lucide-static` (npm), and `python-pptx`, `Pillow`, `cairosvg`, `defusedxml`.
 
-## Notes on verification (per CFI honesty rule)
-- **Stakeholder logos** could not be downloaded — the sandbox egress policy blocks all logo sources (Wikimedia, CDNs). Stakeholders are shown as typographic chips; logo slots are sized for real marks to be dropped in later.
-- **NRSB working-group titles/chairs** come from the NRSB call-for-participation screenshot; the six-WG breakdown is not independently web-documented. NRSB's statutory basis (MV Act s.215B; Rules 2025) and its post-crash-care + future-mobility remit are verified.
-- **Startup Policy Forum**: launch, leadership, DPIIT MoU and the #100DesiDeepTechs drone/UAS track are verified. Sarla's SPF membership and a dedicated SPF air-mobility/EMS vertical are **not** documented — the SPF engagement is a proposal to confirm.
-- **Sarla facts** used (Shunya eVTOL, free air-ambulance ambition, Aster DM / Blue Dot / Aeromed / Urban Air Port partnerships, IndiGo Ventures) are from public reporting.
+## Verification (CFI honesty rule)
+Slide 19 lists every load-bearing claim still to confirm before external circulation: NRSB working-group
+details, certified-eVTOL status (DGCA), any MoCA UAM consultation window, Sanjeevani figures/status, and
+SPF membership. The "airspace expansion for medical transport" claim was **removed** pending an official source.
+
+## Known environment limitation
+LibreOffice could not render in the build sandbox (broken type-detection subsystem), so visual QA was done by
+a metric auditor (geometry bounds + real-font text-width/wrap measurement) rather than pixel inspection.
+Stakeholder logos could not be fetched (egress policy blocks all logo hosts); stakeholders are shown as
+typographic chips.

@@ -60,7 +60,10 @@ def new_slide(bg=WHITE):
     r.fill.solid(); r.fill.fore_color.rgb=bg; r.line.fill.background(); r.shadow.inherit=False
     return s
 
+def _i(v): return Emu(int(round(float(v))))
+
 def rect(slide,x,y,w,h,fill,line=None,rounded=False,line_w=0.75):
+    x,y,w,h = _i(x),_i(y),_i(w),_i(h)
     shp = MSO_SHAPE.ROUNDED_RECTANGLE if rounded else MSO_SHAPE.RECTANGLE
     s = slide.shapes.add_shape(shp,x,y,w,h)
     if fill is None: s.fill.background()
@@ -75,6 +78,7 @@ def rect(slide,x,y,w,h,fill,line=None,rounded=False,line_w=0.75):
     return s
 
 def circle(slide,x,y,d,fill,line=None,line_w=0.75):
+    x,y,d = _i(x),_i(y),_i(d)
     c = slide.shapes.add_shape(MSO_SHAPE.OVAL,x,y,d,d)
     if fill is None: c.fill.background()
     else: c.fill.solid(); c.fill.fore_color.rgb=fill
@@ -83,10 +87,12 @@ def circle(slide,x,y,d,fill,line=None,line_w=0.75):
     c.shadow.inherit=False; return c
 
 def hline(slide,x,y,w,color=BORDER,wt=0.75):
+    x,y,w=_i(x),_i(y),_i(w)
     ln=slide.shapes.add_connector(1,x,y,x+w,y); ln.line.color.rgb=color; ln.line.width=Pt(wt)
     ln.shadow.inherit=False; return ln
 
 def vline(slide,x,y,h,color=BORDER,wt=0.75):
+    x,y,h=_i(x),_i(y),_i(h)
     ln=slide.shapes.add_connector(1,x,y,x,y+h); ln.line.color.rgb=color; ln.line.width=Pt(wt)
     ln.shadow.inherit=False; return ln
 
@@ -94,6 +100,7 @@ def _spc(run,p): run._r.get_or_add_rPr().set('spc',str(int(p*100)))
 
 def text(slide,x,y,w,h,t,*,font=BODY,size=14,bold=False,color=DARK,align=PP_ALIGN.LEFT,
          anchor=MSO_ANCHOR.TOP,ls=1.3,tracking=None,italic=False,space_after=None):
+    x,y,w,h=_i(x),_i(y),_i(w),_i(h)
     tb=slide.shapes.add_textbox(x,y,w,h); tf=tb.text_frame
     tf.margin_left=tf.margin_right=0; tf.margin_top=tf.margin_bottom=0
     tf.word_wrap=True; tf.vertical_anchor=anchor
@@ -138,10 +145,10 @@ def eyebrow(slide,x,y,t,color=BRAND,w=Inches(12)):
     return text(slide,x,y,w,Inches(0.3),t.upper(),font=HEAD,size=10,bold=True,color=color,tracking=2.4,ls=1.0)
 
 def icon(slide,name,x,y,size,hexcolor,sw=2.0):
-    return slide.shapes.add_picture(icon_png(name,hexcolor,sw=sw),x,y,width=size,height=size)
+    return slide.shapes.add_picture(icon_png(name,hexcolor,sw=sw),_i(x),_i(y),width=_i(size),height=_i(size))
 
 def logo(slide,x,y,width,dark=False):
-    return slide.shapes.add_picture("logo_white.png" if dark else "logo_blue.png",x,y,width=width)
+    return slide.shapes.add_picture("logo_white.png" if dark else "logo_blue.png",_i(x),_i(y),width=_i(width))
 
 def img_fit(slide, path, x, y, w, h):
     """Place an image contained within a box (letterboxed), centered."""
@@ -155,6 +162,7 @@ def img_fit(slide, path, x, y, w, h):
     return slide.shapes.add_picture(path, int(nx), int(ny), width=int(nw), height=int(nh))
 
 def sparkle(slide,x,y,d,color=BRAND):
+    x,y,d=_i(x),_i(y),_i(d)
     try: st=slide.shapes.add_shape(MSO_SHAPE.STAR_4_POINT,x,y,d,d)
     except Exception: st=slide.shapes.add_shape(MSO_SHAPE.STAR_5_POINT,x,y,d,d)
     st.fill.solid(); st.fill.fore_color.rgb=color; st.line.fill.background(); st.shadow.inherit=False; return st
